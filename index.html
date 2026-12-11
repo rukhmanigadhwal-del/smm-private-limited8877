@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gmail Selling Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+<style>
+:root{--bg:#0b0613;--ink:#f1eafc;--mut:#9d8fb8;--ac:#a66bff;--ac2:#6d28d9;--ln:rgba(255,255,255,.1);--gl:rgba(255,255,255,.055);--ok:#4ade80;--no:#fb7185;--wait:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font:15px/1.5 Sora,system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 500px at 15% -10%,#3b1580 0,transparent 60%),radial-gradient(700px 500px at 100% 100%,#2a0f5c 0,transparent 55%),var(--bg)}
+main{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+.glass{background:var(--gl);border:1px solid var(--ln);border-radius:18px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:22px}
+header.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.brand{font-weight:700;font-size:18px}.who{color:var(--mut);font-size:13px;margin-right:10px}
+h1,h2{margin:0 0 6px}h2{font-size:17px}p.sub{color:var(--mut);margin:0 0 16px;font-size:13px}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--gl);color:var(--ink);padding:9px 14px;border-radius:12px;transition:transform .15s,background .2s}
+button:hover{background:rgba(255,255,255,.1)}button:active{transform:scale(.97)}button:disabled{opacity:.5;cursor:wait}
+button.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));border:0;font-weight:600;width:100%;padding:12px}
+button.sm{padding:6px 10px;font-size:12px}.ok{color:var(--ok)}.no{color:var(--no)}
+input,select{width:100%;font:inherit;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--ln);border-radius:12px;padding:11px 13px;margin:6px 0 14px}
+select{width:auto;margin:0}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+label{font-size:13px;color:var(--mut)}
+.login{max-width:400px;margin:9vh auto 0;text-align:center;animation:rise .6s ease both}
+.login h1{font-size:26px}.g{display:flex;gap:10px;align-items:center;justify-content:center;width:100%;padding:12px;background:#fff;color:#222;border:0;font-weight:600}
+.g:hover{background:#eee}.link{background:none;border:0;color:var(--ac);padding:12px 0 0;font-size:13px}
+.otp{text-align:center;letter-spacing:.5em;font-size:22px;font-weight:600;padding-left:calc(13px + .5em)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:18px}
+.stat{padding:16px;border-radius:16px;background:var(--gl);border:1px solid var(--ln)}.stat b{display:block;font-size:26px}.stat span{color:var(--mut);font-size:12px}
+.cols{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:820px){.cols{grid-template-columns:1fr}}
+.drop{border:1.5px dashed var(--ln);border-radius:14px;padding:16px;text-align:center;color:var(--mut);margin:6px 0 14px;cursor:pointer}
+.drop img{max-width:100%;max-height:200px;border-radius:10px;display:block;margin:0 auto 10px;background:#fff}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.item{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--ln)}
+.item:last-child{border:0}.item img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#fff;cursor:pointer}
+.item small{color:var(--mut);display:block}
+.noimg{width:64px;height:64px;border-radius:10px;background:var(--gl);border:1px solid var(--ln);display:grid;place-items:center;font-size:11px;color:var(--mut);text-align:center}
+.chip{padding:3px 10px;border-radius:99px;font-size:12px;border:1px solid currentColor}
+.pending{color:var(--wait)}.approved{color:var(--ok)}.rejected{color:var(--no)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.tools input{margin:0;flex:1;min-width:180px}
+.adm{display:grid;grid-template-columns:64px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--ln)}
+.adm img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#fff;cursor:pointer}
+.adm .row{justify-content:flex-start;margin-top:8px}
+.empty{color:var(--mut);text-align:center;padding:24px 0}
+.banner{background:rgba(74,222,128,.12);border:1px solid var(--ok);color:var(--ok);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:13px}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:22px 16px;border-top:1px solid var(--ln)}footer a{color:var(--ac)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1c1230;border:1px solid var(--ac);padding:10px 16px;border-radius:12px;transition:.25s;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.err{border-color:var(--no)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<footer>
+  © 2026 Gmail Selling Platform<br>Powered by Z7 Credit Z7<br>
+  <span id="support"></span>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* ===== CONFIG: only public values belong here. Never put a service-role key or any password in this file. ===== */
+const CONFIG = {
+  SUPABASE_URL: 'https://kutcqjnvfhacskihzria.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_JRuKqgF5Zrk8cFqVBPjhvw_FfvqqUkf',   // publishable key: safe in the browser
+  WEB3FORMS_KEY: 'YOUR_WEB3FORMS_ACCESS_KEY',
+  SUPPORT_URL: '',           // add your support link later
+  OTP_LENGTH: 6,             // keep equal to Supabase -> Authentication -> Email -> Email OTP Length (some newer projects default to 8)
+  OTP_VALID_MIN: 10,         // keep equal to Supabase -> Authentication -> Email -> Email OTP Expiration (600 s)
+  RESEND_SECONDS: 60,        // Supabase allows one OTP email per address every 60 s
+  EMAIL_LIMIT_COOLDOWN_SEC: 600  // client-side pause after Supabase reports the project email limit is used up
+};
+function fatal(title, detail) {   // never leave the screen blank
+  const app = document.getElementById('app'); if (!app) return;
+  app.textContent = '';
+  const box = document.createElement('section'); box.className = 'glass login';
+  const h = document.createElement('h1'); h.textContent = title;
+  const p = document.createElement('p'); p.className = 'sub'; p.style.whiteSpace = 'pre-line'; p.textContent = detail;
+  const b = document.createElement('button'); b.className = 'pri'; b.textContent = 'Reload page'; b.onclick = () => location.reload();
+  box.append(h, p, b); app.append(box);
+}
+window.addEventListener('error', e => fatal('Something went wrong', e.message && e.message !== 'Script error.' ? e.message : 'A script failed to load. Check your internet connection or ad blocker, then reload.'));
+window.addEventListener('unhandledrejection', e => fatal('Something went wrong', (e.reason && e.reason.message) || String(e.reason)));
+const missing = ['SUPABASE_URL', 'SUPABASE_ANON_KEY'].filter(k => !CONFIG[k] || CONFIG[k].startsWith('YOUR_'));
+let sb = null;
+try {
+  if (typeof supabase === 'undefined') throw new Error('The Supabase library did not load from cdn.jsdelivr.net.');
+  if (!missing.length) sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY,
+    { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+} catch (e) { fatal('Could not start', e.message); }
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L = CONFIG.OTP_LENGTH;
+let user = null, isAdmin = false, rows = [], file = null, filter = 'all', q = '', chan = null, poll = null;
+let busyAuth = false, showAdm = false, lastSig = '', lastSign = 0, tmr = null;
+let sending = false, verifyBlock = 0, memCool = null;   // sending = an OTP email request is in flight
+
+$('#support').innerHTML = CONFIG.SUPPORT_URL
+  ? `Support: <a href="${esc(CONFIG.SUPPORT_URL)}" target="_blank" rel="noopener">Contact support</a>`
+  : 'Support: link coming soon';
+
+function toast(m, err) {
+  const t = $('#toast'); t.textContent = m; t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', err ? 8000 : 4500);
+}
+const errText = e => String((e && (e.msg || e.message || e.error_description)) || e || '');
+const isRate = e => !!e && (e.status === 429 || e.code === 'over_request_rate_limit' || e.code === 'over_email_send_rate_limit' ||
+  /rate limit|too many|security purposes|after \d+ seconds?/i.test(errText(e)));
+
+/* Classifies an error from the "send OTP email" call. Returns {msg, wait} where wait = seconds the UI should stay locked. */
+function sendError(e) {
+  const m = errText(e), sec = (m.match(/after (\d+) seconds?/i) || [])[1];
+  if (sec) return { wait: Number(sec) + 1, msg: `Please wait ${sec} seconds before requesting another code for this email.` };
+  if (e && e.code === 'over_email_send_rate_limit' || /email rate limit/i.test(m))
+    return { wait: CONFIG.EMAIL_LIMIT_COOLDOWN_SEC, msg: 'The email sending limit for this site has been reached (Supabase allows only 2 emails per hour on its built-in email service). Please try again later. The site owner must set up custom SMTP in Supabase to remove this limit.' };
+  if (isRate(e)) return { wait: 60, msg: 'Too many requests from your network. Please wait a minute and try again.' };
+  if (/not authorized|cannot be used as it is not/i.test(m))
+    return { wait: 10, msg: 'The email could not be delivered: Supabase\'s built-in email service only sends to the project team. The site owner must set up custom SMTP in Supabase (Authentication → Emails → SMTP Settings).' };
+  if (/error sending|smtp|sending .*email|unexpected_failure/i.test(m))
+    return { wait: 10, msg: 'The email could not be sent. The site owner must check SMTP settings in Supabase (Authentication → Emails → SMTP Settings).' };
+  if (/signups? not allowed|signups? (are )?disabled/i.test(m))
+    return { wait: 10, msg: 'New sign-ups are disabled in Supabase. The site owner must enable them (Authentication → Sign In / Providers).' };
+  if (/failed to fetch|networkerror|load failed/i.test(m)) return { wait: 3, msg: 'Network problem. Check your connection and try again.' };
+  return { wait: 10, msg: m && !m.trim().startsWith('{') ? m : 'Could not send the code. Please try again.' };
+}
+/* Classifies an error from verifyOtp. Supabase returns the same error for wrong and for expired codes, so the message says so. */
+function verifyError(e) {
+  const m = errText(e);
+  if (isRate(e)) return 'Too many verification attempts. Wait a minute, then try again.';
+  if (e && e.code === 'otp_expired') return 'This code has expired or was already used. Tap Resend code to get a new one.';
+  if (/expired|invalid/i.test(m)) return `That code is incorrect or has expired (Supabase uses one message for both). Check the ${L} digits and use the newest email, or tap Resend code.`;
+  if (/failed to fetch|networkerror|load failed/i.test(m)) return 'Network problem. Check your connection and try again.';
+  return m && !m.trim().startsWith('{') ? m : 'Could not verify the code. Please try again.';
+}
+function friendly(e) {   // plain-language errors for everything else; never shows raw JSON
+  const m = errText(e);
+  if (/provider is not enabled|unsupported provider/i.test(m)) return 'Google sign-in is not switched on yet. Use the email code option instead.';
+  if (isRate(e)) return sendError(e).msg;
+  if (/token has expired|invalid.*(token|otp)|otp.*(expired|invalid)/i.test(m)) return verifyError(e);
+  if (/invalid login credentials/i.test(m)) return 'Incorrect email or password. If this admin account was created with an email code or Google, it has no password yet: set one in Supabase → Authentication → Users.';
+  if (/email not confirmed/i.test(m)) return 'This account\'s email is not confirmed in Supabase yet.';
+  if (/error sending|smtp|sending .*email/i.test(m)) return sendError(e).msg;
+  if (/signups? not allowed|signups? (are )?disabled/i.test(m)) return sendError(e).msg;
+  if (/failed to fetch|networkerror|load failed/i.test(m)) return 'Network problem. Check your connection and try again.';
+  return m && !m.trim().startsWith('{') ? m : 'Something went wrong. Please try again.';
+}
+const fmt = d => new Date(d).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'});
+
+/* ---------- OTP state (kept per tab so a reload does not lose the email) ---------- */
+const OTP_KEY = 'gsp_otp', COOL_KEY = 'gsp_cool';
+function getOtp() {
+  try { const s = JSON.parse(sessionStorage.getItem(OTP_KEY) || 'null'); return s && Date.now() - s.at < CONFIG.OTP_VALID_MIN * 60000 ? s : null; } catch (e) { return null; }
+}
+function setOtp(s) { try { s ? sessionStorage.setItem(OTP_KEY, JSON.stringify(s)) : sessionStorage.removeItem(OTP_KEY); } catch (e) {} }
+/* Send cooldown: one shared timer for every send attempt, kept in localStorage so a reload or a "different email" click cannot bypass it. */
+function getCool() {
+  let until = memCool || 0;
+  try { const c = JSON.parse(localStorage.getItem(COOL_KEY) || 'null'); if (c && c.until > until) until = c.until; } catch (e) {}
+  return until > Date.now() ? until : 0;
+}
+function setCool(sec) {
+  const until = Date.now() + sec * 1000; memCool = until;
+  try { localStorage.setItem(COOL_KEY, JSON.stringify({ until })); } catch (e) {}
+}
+const coolLeft = () => { const u = getCool(); return u ? Math.ceil((u - Date.now()) / 1000) : 0; };
+const waitText = s => s >= 120 ? `${Math.ceil(s / 60)} min` : `${s}s`;
+function viaPassword(session) {   // admin view only for sessions created with the admin password form
+  try {
+    const p = JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return Array.isArray(p.amr) ? p.amr.some(a => a.method === 'password') : true;
+  } catch (e) { return true; }
+}
+
+async function init() {
+  if (!sb) {
+    if (missing.length) fatal('Setup needed', `Open index.html and fill in CONFIG:\n${missing.join(', ')}\nFind them in Supabase → Project Settings → API, then reload.`);
+    return;
+  }
+  const h = new URLSearchParams(location.hash.replace(/^#/, '')), qs = new URLSearchParams(location.search);
+  const linkErr = h.get('error_description') || qs.get('error_description');   // e.g. failed Google redirect
+  const { data: { session }, error: se } = await sb.auth.getSession();         // also completes an OAuth callback in the URL
+  if (h.get('access_token') || h.get('error') || qs.get('code') || qs.get('error')) history.replaceState(null, '', location.pathname);
+  if (se) { await sb.auth.signOut({ scope: 'local' }); }   // broken stored session: start clean
+  if (session && !se) enter(session.user); else render();
+  sb.auth.onAuthStateChange((ev, s) => {   // no awaited Supabase calls inside this callback
+    if (ev === 'SIGNED_OUT') { cleanup(); user = null; isAdmin = false; rows = []; setTimeout(render, 0); }
+    else if (ev === 'SIGNED_IN' && s && !busyAuth && (!user || user.id !== s.user.id)) setTimeout(() => enter(s.user), 0);
+  });
+  if (linkErr && !session) toast(friendly(linkErr.replace(/\+/g, ' ')), 1);
+}
+function cleanup() {
+  if (chan) { sb.removeChannel(chan); chan = null; }
+  if (poll) { clearInterval(poll); poll = null; }
+  lastSig = ''; lastSign = 0;
+}
+async function enter(u) {
+  user = u;
+  const { data, error } = await sb.rpc('is_admin');
+  if (error) return fatal('Database setup missing', `${error.message}\nRun supabase-setup.sql in Supabase → SQL Editor, then reload.`);
+  const { data: { session } } = await sb.auth.getSession();
+  isAdmin = !!data && !!session && viaPassword(session);
+  file = null; filter = 'all'; q = '';
+  render(); await load(); subscribe();
+}
+function subscribe() {
+  cleanup();
+  chan = sb.channel('subs-' + user.id)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'seller_submissions' }, p => {
+      if (isAdmin && p.eventType === 'INSERT' && p.new) toast('New submission: ' + p.new.selling_gmail);
+      load(true);
+    })
+    .subscribe(st => {
+      const l = $('#live'); if (!l) return;
+      const on = st === 'SUBSCRIBED';
+      l.textContent = on ? '● Live' : '○ Reconnecting…'; l.style.color = on ? 'var(--ok)' : 'var(--wait)';
+    });
+  poll = setInterval(() => { if (!document.hidden) load(); }, 20000);   // safety net if realtime drops
+}
+async function load(force) {
+  if (!user) return;
+  let qy = sb.from('seller_submissions')
+    .select('id,user_id,customer_email,selling_gmail,qr_image_url,status,created_at').order('created_at', { ascending: false });
+  if (!isAdmin) qy = qy.eq('user_id', user.id);
+  const { data, error } = await qy;
+  if (error) return toast('Could not load submissions: ' + error.message, 1);
+  const sig = data.map(r => r.id + r.status + r.qr_image_url).join('|');
+  if (!force && sig === lastSig && Date.now() - lastSign < 3000000) return;   // nothing changed: avoid flicker
+  rows = data;
+  const paths = rows.map(r => r.qr_image_url).filter(p => p && !/^https?:/.test(p));
+  const m = {};
+  if (paths.length) {
+    const { data: s, error: se } = await sb.storage.from('qr-codes').createSignedUrls(paths, 3600);
+    if (se) toast('Could not load QR images: ' + se.message, 1);
+    (s || []).forEach(x => { if (x.signedUrl) m[x.path] = x.signedUrl; });
+  }
+  rows.forEach(r => r.qr = /^https?:/.test(r.qr_image_url || '') ? r.qr_image_url : (m[r.qr_image_url] || ''));
+  lastSig = sig; lastSign = Date.now();
+  paint();
+}
+
+/* ---------- views ---------- */
+const GOOGLE_SVG = '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+function emailForm() {
+  return `<form id="otpform" style="text-align:left"><label for="oe">Your Gmail address</label>
+    <input id="oe" type="email" placeholder="you@gmail.com" autocomplete="email" required>
+    <button class="pri" id="otpbtn" type="submit">Send ${L}-digit code</button></form>`;
+}
+function codeForm(o) {
+  return `<form id="codeform" style="text-align:left">
+    <div class="banner">Code sent to <b>${esc(o.email)}</b>. Check your inbox and spam folder. It is valid for ${CONFIG.OTP_VALID_MIN} minutes.</div>
+    <label for="code">Enter the ${L}-digit code</label>
+    <input id="code" class="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="${L}" pattern="[0-9]{${L}}" placeholder="${'0'.repeat(L)}" required>
+    <button class="pri" id="vbtn" type="submit">Verify and sign in</button>
+    <div class="row" style="margin-top:12px"><button type="button" class="sm" id="resend" disabled>Resend code</button>
+    <button type="button" class="sm" id="chg">Use a different email</button></div></form>`;
+}
+function render() {
+  const app = $('#app'); stopTimer();
+  if (!user) {
+    const o = getOtp();
+    app.innerHTML = `<section class="glass login"><h1>Gmail Selling Platform</h1>
+      <p class="sub">Seller login: we email a ${L}-digit code to your Gmail. We never ask for your Google password.</p>
+      ${o ? codeForm(o) : emailForm()}
+      <p class="sub" style="margin:16px 0 8px">or</p>
+      <button class="g" id="goog" type="button">${GOOGLE_SVG}Continue with Google</button>
+      <button class="link" id="admtog" type="button">Admin sign in</button>
+      <form id="admform" ${showAdm ? '' : 'hidden'} style="text-align:left;margin-top:8px">
+        <label for="ae">Admin email</label><input id="ae" type="email" autocomplete="username" required>
+        <label for="ap">Admin password</label><input id="ap" type="password" autocomplete="current-password" required>
+        <button class="pri" id="admbtn" type="submit">Sign in as admin</button></form></section>`;
+    $('#goog').onclick = googleLogin;
+    $('#admtog').onclick = () => { showAdm = !showAdm; $('#admform').hidden = !showAdm; };
+    $('#admform').onsubmit = adminLogin;
+    if (o) {
+      $('#codeform').onsubmit = verifyCode;
+      $('#code').oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, L); if (e.target.value.length === L) verifyCode(); };
+      $('#resend').onclick = () => requestCode(o.email, true);
+      $('#chg').onclick = () => { setOtp(null); render(); };
+    } else {
+      $('#otpform').onsubmit = e => { e.preventDefault(); requestCode($('#oe').value.trim().toLowerCase(), false); };
+    }
+    startTimer();   // applies any active cooldown to the Send / Resend button
+    return;
+  }
+  const bar = `<header class="bar"><span class="brand">${isAdmin ? 'Admin panel' : 'Seller dashboard'}</span>
+    <div>${isAdmin ? '<span class="who" id="live"></span>' : ''}<span class="who">${esc(user.email)}</span><button id="out">Log out</button></div></header><div class="stats" id="stats"></div>`;
+  app.innerHTML = isAdmin
+    ? bar + `<section class="glass"><div class="tools"><input id="srch" type="search" placeholder="Search by Gmail" aria-label="Search by Gmail">
+        <select id="flt" aria-label="Filter by status"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></div>
+        <div id="list"></div></section>`
+    : bar + `<div class="cols"><form class="glass" id="sub" novalidate><h2>Submit a Gmail</h2><p class="sub">Your listing password is separate from your Gmail password. Never enter your Gmail password here.</p>
+        <div id="done"></div>
+        <label for="gmail">Enter your selling Gmail</label><input id="gmail" type="email" placeholder="133@gmail.com" autocomplete="off" required>
+        <label for="pw">Listing password</label><input id="pw" type="password" placeholder="Example: 1234" minlength="4" maxlength="64" autocomplete="new-password" required>
+        <label>Upload your QR code (JPG, JPEG or PNG, up to 2 MB)</label>
+        <div class="drop" id="drop"><div id="prev">Tap to choose a QR image</div>
+          <div class="row" id="qrbtn" hidden><button type="button" class="sm" id="rep">Replace QR</button><button type="button" class="sm" id="rm">Remove QR</button></div></div>
+        <input id="file" type="file" accept="image/png,image/jpeg" hidden>
+        <button class="pri" id="go" type="submit">Submit Gmail</button></form>
+        <section class="glass"><h2>My submissions</h2><div id="list"></div></section></div>`;
+  $('#out').onclick = async () => { cleanup(); await sb.auth.signOut({ scope: 'local' }); };
+  if (isAdmin) {
+    $('#srch').oninput = e => { q = e.target.value.trim().toLowerCase(); paint(); };
+    $('#flt').onchange = e => { filter = e.target.value; paint(); };
+    $('#list').onclick = adminClick;
+  } else {
+    const pick = () => $('#file').click();
+    $('#drop').onclick = e => { if (!e.target.closest('button') && !file) pick(); };
+    $('#rep').onclick = pick; $('#rm').onclick = clearFile;
+    $('#file').onchange = e => setFile(e.target.files[0]);
+    $('#sub').onsubmit = submit;
+    $('#list').onclick = e => { const i = e.target.closest('img[data-u]'); if (i) window.open(i.dataset.u, '_blank', 'noopener'); };
+  }
+  paint();
+}
+function paint() {
+  if (!$('#stats')) return;
+  const c = k => rows.filter(r => r.status === k).length;
+  $('#stats').innerHTML = [['Total submitted', rows.length], ['Pending', c('pending')], ['Approved', c('approved')], ['Rejected', c('rejected')]]
+    .map(([l, n]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+  const list = rows.filter(r => (filter === 'all' || r.status === filter) && r.selling_gmail.toLowerCase().includes(q));
+  $('#list').innerHTML = list.length ? list.map(isAdmin ? adminRow : sellerRow).join('')
+    : `<p class="empty">${rows.length ? 'No submissions match your search.' : isAdmin ? 'No submissions yet.' : 'You have not submitted a Gmail yet. Use the form to add your first one.'}</p>`;
+  document.querySelectorAll('#list img').forEach(i => i.onerror = () => { const d = document.createElement('div'); d.className = 'noimg'; d.textContent = 'QR not available'; i.replaceWith(d); });
+}
+const chip = s => `<span class="chip ${esc(s)}">${esc(s[0].toUpperCase() + s.slice(1))}</span>`;
+const thumb = r => r.qr ? `<img data-u="${esc(r.qr)}" src="${esc(r.qr)}" alt="QR code for ${esc(r.selling_gmail)}">` : '<div class="noimg">No QR</div>';
+const sellerRow = r => `<div class="item">${thumb(r)}<div><b>${esc(r.selling_gmail)}</b>
+  <small>Listing password: •••••• (stored hashed)</small><small>${fmt(r.created_at)}</small></div>${chip(r.status)}</div>`;
+const adminRow = r => `<div class="adm">${thumb(r)}<div><b>${esc(r.selling_gmail)}</b> ${chip(r.status)}
+  <small style="color:var(--mut)">Customer: ${esc(r.customer_email)} · ${fmt(r.created_at)}</small>
+  <div class="row"><button class="sm ok" data-a="approved" data-id="${esc(r.id)}">Approve</button>
+  <button class="sm no" data-a="rejected" data-id="${esc(r.id)}">Reject</button>
+  <button class="sm" data-a="qr" data-id="${esc(r.id)}">View QR</button>
+  <button class="sm no" data-a="del" data-id="${esc(r.id)}">Delete</button></div></div></div>`;
+
+/* ---------- seller OTP login ---------- */
+function stopTimer() { if (tmr) { clearInterval(tmr); tmr = null; } }
+function startTimer() {   // keeps the Send / Resend button locked while a cooldown is active or a request is in flight
+  stopTimer();
+  const tick = () => {
+    const b = $('#resend') || $('#otpbtn');
+    if (!b) return stopTimer();
+    if (sending) { b.disabled = true; return; }
+    const left = coolLeft(), isRe = b.id === 'resend';
+    b.disabled = left > 0;
+    b.textContent = left > 0 ? (isRe ? `Resend code in ${waitText(left)}` : `Wait ${waitText(left)} to send again`) : (isRe ? 'Resend code' : `Send ${L}-digit code`);
+    if (left <= 0) stopTimer();
+  };
+  tick(); tmr = setInterval(tick, 1000);
+}
+async function requestCode(email, isResend) {
+  if (sending) return;                                   // one request at a time: ignores double clicks and Enter-key repeats
+  if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(email)) return toast('Enter a valid @gmail.com address.', 1);
+  const left = coolLeft();
+  if (left > 0) return toast(`Please wait ${waitText(left)} before requesting another code.`, 1);
+  sending = true;
+  const btn = $(isResend ? '#resend' : '#otpbtn'); if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+  let res = null;
+  try {
+    // No emailRedirectTo: the email must contain a code, not a link (set up in the Supabase email templates).
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    if (error) throw error;
+    setOtp({ email, at: Date.now() });                   // the code screen appears only after Supabase accepted the request
+    setCool(CONFIG.RESEND_SECONDS);
+    res = { ok: true };
+  } catch (err) {
+    const info = sendError(err);
+    setCool(info.wait);                                  // lock the button, so failures cannot be retried in a loop
+    res = { ok: false, msg: info.msg };
+  }
+  sending = false;
+  if (res.ok) {
+    render();
+    toast((isResend ? 'New code sent to ' : 'Code sent to ') + email);
+    const c = $('#code'); if (c) c.focus();
+  } else {
+    toast(res.msg, 1); startTimer();
+  }
+}
+async function verifyCode(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  if (busyAuth || sending) return;
+  const o = getOtp(); if (!o) { toast('That code request has expired. Please request a new code.', 1); return render(); }
+  const token = ($('#code').value || '').replace(/\D/g, '');
+  if (token.length !== L) return toast(`Enter the ${L}-digit code from your email.`, 1);
+  if (Date.now() < verifyBlock) return toast(`Too many attempts. Wait ${Math.ceil((verifyBlock - Date.now()) / 1000)}s and try again.`, 1);
+  busyAuth = true; const vb = $('#vbtn'); if (vb) vb.disabled = true;
+  try {
+    const { data, error } = await sb.auth.verifyOtp({ email: o.email, token, type: 'email' });
+    if (error) throw error;
+    if (!data || !data.session) throw new Error('Sign-in did not complete. Please request a new code.');
+    setOtp(null);
+    await enter(data.session.user);                      // session is now stored by supabase-js (persistSession + autoRefreshToken)
+  } catch (err) {
+    if (isRate(err)) verifyBlock = Date.now() + 30000;
+    toast(verifyError(err), 1);
+    const c = $('#code'); if (c) { c.value = ''; c.focus(); }
+  } finally {
+    busyAuth = false; const b = $('#vbtn'); if (b) b.disabled = false;
+  }
+}
+
+/* ---------- other auth ---------- */
+async function googleLogin() {
+  try {
+    const { data, error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, skipBrowserRedirect: true } });
+    if (error) throw error;
+    try {   // pre-check so a disabled provider shows a friendly message instead of a raw JSON page
+      const r = await fetch(data.url, { redirect: 'manual' });
+      if (r.type !== 'opaqueredirect' && !r.ok) throw await r.json().catch(() => ({}));
+    } catch (pre) { if (pre instanceof TypeError) { /* blocked by CORS: continue */ } else throw pre; }
+    location.href = data.url;
+  } catch (err) { toast(friendly(err), 1); }
+}
+/* Admin login: email + password only (signInWithPassword), then the server-side is_admin() check against public.user_roles.
+   No password is stored in this file. Seller OTP sessions never get the admin view (see viaPassword). */
+async function adminLogin(e) {
+  e.preventDefault();
+  if (busyAuth || sending) return;
+  busyAuth = true; const btn = $('#admbtn'); if (btn) btn.disabled = true;
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email: $('#ae').value.trim().toLowerCase(), password: $('#ap').value });
+    if (error) throw error;
+    const { data: ok, error: re } = await sb.rpc('is_admin');   // checks public.user_roles on the server
+    if (re) { await sb.auth.signOut({ scope: 'local' }); throw new Error('Admin check failed: ' + re.message + '. Run supabase-setup.sql.'); }
+    if (!ok) { await sb.auth.signOut({ scope: 'local' }); throw new Error('This account signed in, but it does not have the admin role in public.user_roles.'); }
+    await enter(data.user);
+  } catch (err) { toast(friendly(err), 1); }
+  finally { busyAuth = false; const b = $('#admbtn'); if (b) b.disabled = false; const p = $('#ap'); if (p) p.value = ''; }
+}
+
+/* ---------- admin actions (each one confirms the database really changed) ---------- */
+async function adminClick(e) {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const r = rows.find(x => x.id === b.dataset.id), a = b.dataset.a; if (!r) return;
+  if (a === 'qr') return r.qr ? window.open(r.qr, '_blank', 'noopener') : toast('No QR image available for this submission.', 1);
+  b.disabled = true;
+  if (a === 'del') {
+    if (!confirm(`Permanently delete ${r.selling_gmail}? This cannot be undone.`)) { b.disabled = false; return; }
+    const { data, error } = await sb.from('seller_submissions').delete().eq('id', r.id).select('id');
+    if (error) { b.disabled = false; return toast(error.message, 1); }
+    if (!data || !data.length) { b.disabled = false; return toast('Delete was blocked by database policies. Run supabase-setup.sql.', 1); }
+    if (r.qr_image_url && !/^https?:/.test(r.qr_image_url)) {
+      const rm = await sb.storage.from('qr-codes').remove([r.qr_image_url]);
+      if (rm.error) toast('Submission deleted, but its QR file could not be removed: ' + rm.error.message, 1); else toast('Submission deleted');
+    } else toast('Submission deleted');
+    return load(true);
+  }
+  const { data, error } = await sb.from('seller_submissions').update({ status: a }).eq('id', r.id).select('id');
+  b.disabled = false;
+  if (error) return toast(error.message, 1);
+  if (!data || !data.length) return toast('Update was blocked by database policies. Run supabase-setup.sql.', 1);
+  toast('Submission ' + a); load(true);
+}
+
+/* ---------- seller submit ---------- */
+function setFile(f) {
+  if (!f) return;
+  if (!['image/png', 'image/jpeg'].includes(f.type)) return toast('Upload a JPG, JPEG or PNG image.', 1);
+  if (f.size > 2 * 1024 * 1024) return toast('QR image must be 2 MB or smaller.', 1);
+  file = f;
+  $('#prev').innerHTML = `<img src="${URL.createObjectURL(f)}" alt="QR preview">`; $('#qrbtn').hidden = false;
+}
+function clearFile() { file = null; $('#file').value = ''; $('#prev').textContent = 'Tap to choose a QR image'; $('#qrbtn').hidden = true; }
+async function submit(e) {
+  e.preventDefault();
+  const gmail = $('#gmail').value.trim().toLowerCase(), pw = $('#pw').value;
+  if (!/^[a-z0-9._%+-]+@gmail\.com$/.test(gmail)) return toast('Enter a valid @gmail.com address.', 1);
+  if (pw.length < 4) return toast('Listing password must be at least 4 characters.', 1);
+  if (!file) return toast('Upload your QR code before submitting.', 1);
+  if (rows.some(r => r.selling_gmail === gmail)) return toast('This Gmail has already been submitted.', 1);
+  const btn = $('#go'); btn.disabled = true; btn.textContent = 'Submitting…';
+  const path = `${user.id}/${Date.now()}.${file.type === 'image/png' ? 'png' : 'jpg'}`;
+  const up = await sb.storage.from('qr-codes').upload(path, file, { contentType: file.type });
+  if (up.error) { btn.disabled = false; btn.textContent = 'Submit Gmail'; return toast(up.error.message, 1); }
+  const { error } = await sb.rpc('submit_listing', { p_gmail: gmail, p_password: pw, p_qr_path: path });
+  btn.disabled = false; btn.textContent = 'Submit Gmail';
+  if (error) { await sb.storage.from('qr-codes').remove([path]); return toast(error.message, 1); }
+  notify(gmail);
+  $('#gmail').value = ''; $('#pw').value = ''; clearFile();
+  $('#done').innerHTML = `<div class="banner">Submitted. ${esc(gmail)} is now pending review.</div>`;
+  toast('Submission received'); load(true);
+}
+function notify(gmail) {   // alert email only: never includes the listing password
+  if (CONFIG.WEB3FORMS_KEY.startsWith('YOUR_')) return;
+  fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ access_key: CONFIG.WEB3FORMS_KEY, subject: 'New Gmail submission', from_name: 'Gmail Selling Platform',
+      message: `New submission: ${gmail}\nCustomer: ${user.email}` }) }).catch(() => {});
+}
+init();
+</script>
+</body>
+</html>
